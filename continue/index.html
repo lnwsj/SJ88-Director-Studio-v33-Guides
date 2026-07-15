@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📖 Auto-Continue Story — Director Studio v3.3</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --gold: #d4a017;
+    --bg-0: #0a0a0a;
+    --bg-1: #141414;
+    --bg-2: #1f1f1f;
+    --bg-3: #2a2a2a;
+    --text: #e8e8e8;
+    --muted: #999;
+    --border: #333;
+    --purple: #8b5cf6;
+    --green: #22c55e;
+  }
+  body {
+    font-family: -apple-system, 'Sarabun', 'Noto Sans Thai', sans-serif;
+    background: var(--bg-0);
+    color: var(--text);
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+  .hero {
+    background: linear-gradient(135deg, #1a2e0d 0%, #0a0a0a 50%, #2e1a1a 100%);
+    padding: 5rem 2rem 4rem;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 50%, rgba(34, 197, 94, 0.08) 0%, transparent 60%);
+  }
+  .hero-emoji {
+    font-size: 5rem;
+    margin-bottom: 1rem;
+    display: block;
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 800;
+    background: linear-gradient(135deg, #22c55e 0%, #4ade80 50%, #22c55e 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 1rem;
+  }
+  .hero p.lead {
+    font-size: 1.25rem;
+    color: var(--muted);
+    max-width: 600px;
+    margin: 0 auto 2rem;
+  }
+  .badges {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .badge {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .badge.green { background: rgba(34, 197, 94, 0.15); border-color: var(--green); color: var(--green); }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 3rem 2rem;
+  }
+  .section-title {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .section-subtitle {
+    color: var(--muted);
+    margin-bottom: 2.5rem;
+    font-size: 1.1rem;
+  }
+  .step {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    gap: 2rem;
+    margin-bottom: 4rem;
+    align-items: start;
+  }
+  .step-num {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, var(--green), #4ade80);
+    color: var(--bg-0);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    font-weight: 800;
+    box-shadow: 0 0 30px rgba(34, 197, 94, 0.3);
+  }
+  .step-content h3 {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+    color: var(--green);
+  }
+  .step-content .what {
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+    font-size: 1.05rem;
+  }
+  .screenshot {
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 1.5rem 0;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  }
+  .screenshot img { width: 100%; display: block; }
+  .screenshot-caption {
+    padding: 0.75rem 1rem;
+    background: var(--bg-2);
+    color: var(--muted);
+    font-size: 0.875rem;
+    border-top: 1px solid var(--border);
+    font-family: 'SF Mono', monospace;
+  }
+  .screenshot-caption strong { color: var(--green); }
+
+  .highlight {
+    background: linear-gradient(135deg, rgba(34, 197, 94, 0.1), rgba(212, 160, 23, 0.1));
+    border: 1px solid var(--green);
+    border-radius: 12px;
+    padding: 2rem;
+    margin: 2rem 0;
+  }
+  .highlight h4 {
+    color: var(--green);
+    margin-bottom: 0.75rem;
+    font-size: 1.25rem;
+  }
+  .highlight p { color: var(--text); }
+
+  .prop-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin: 2rem 0;
+  }
+  .prop {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+  }
+  .prop-title { color: var(--green); font-weight: 700; margin-bottom: 0.5rem; }
+  .prop-text { color: var(--muted); font-size: 0.95rem; }
+
+  /* Code block */
+  pre {
+    background: #0a0a0a;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--green);
+    border-radius: 6px;
+    padding: 1rem;
+    overflow-x: auto;
+    font-family: 'SF Mono', monospace;
+    font-size: 0.85rem;
+    color: #d0d0d0;
+    margin: 1rem 0;
+  }
+
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem;
+    text-align: center;
+    color: var(--muted);
+    background: var(--bg-1);
+  }
+  footer a { color: var(--green); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  @media (max-width: 768px) {
+    .step { grid-template-columns: 1fr; gap: 1rem; }
+    .step-num { width: 60px; height: 60px; font-size: 1.5rem; }
+    .container { padding: 2rem 1rem; }
+    .hero { padding: 3rem 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <span class="hero-emoji">📖</span>
+  <h1>Auto-Continue Story</h1>
+  <p class="lead">กดปุ่มเดียว → LLM จะ generate + save scene ใหม่ที่ต่อจาก scene สุดท้ายทันที</p>
+  <div class="badges">
+    <span class="badge green">Director Studio v3.3</span>
+    <span class="badge">🪄 1-Click</span>
+    <span class="badge">⚡ 5-15s</span>
+    <span class="badge">💾 Auto-save</span>
+  </div>
+</section>
+
+<div class="container">
+
+  <h2 class="section-title">⚡ ต่างจาก Suggest ยังไง?</h2>
+  <p class="section-subtitle">ฟีเจอร์นี้เหมาะกับ "ฉันแค่อยากได้ scene ถัดไปเลย ไม่ต้องถาม"</p>
+
+  <div class="prop-grid">
+    <div class="prop">
+      <div class="prop-title">🤖 Suggest</div>
+      <div class="prop-text">แนะนำก่อน → user ต้อง Apply → 1 click แต่มี review</div>
+    </div>
+    <div class="prop">
+      <div class="prop-title">📖 Auto-Continue</div>
+      <div class="prop-text">generate + save ทันที → 1 click แต่ไม่มี review</div>
+    </div>
+    <div class="prop">
+      <div class="prop-title">🎯 เหมาะกับ</div>
+      <div class="prop-text">คนที่อยาก extend เรื่องเร็วๆ ไม่สนใจ quality check แต่ละซีน</div>
+    </div>
+    <div class="prop">
+      <div class="prop-title">⚠️ ข้อควรระวัง</div>
+      <div class="prop-text">scene ที่ได้อาจต้อง edit ทีหลัง — ใช้ Suggest ถ้าอยาก review</div>
+    </div>
+  </div>
+
+  <h2 class="section-title" style="margin-top: 4rem;">📋 ขั้นตอนการใช้ (Real UI Test)</h2>
+  <p class="section-subtitle">ผ่าน browser จริง — พิสูจน์ด้วย screenshots ทุก state</p>
+
+  <!-- STEP 1 -->
+  <div class="step">
+    <div class="step-num">1</div>
+    <div class="step-content">
+      <h3>อยู่ใน Veo tab ของ Episode</h3>
+      <p class="what">ตอนนี้มี 6 scenes (5 original + 1 จาก Suggest) — พร้อม extend ต่อ</p>
+      <div class="screenshot">
+        <img src="00-veo-tab.png" alt="Veo tab">
+        <div class="screenshot-caption">Step 1: <strong>Episode modal open</strong> at Veo tab. AI Story Tools bar at the bottom shows 3 buttons</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="step-content">
+      <h3>กด "📖 Auto-Continue" 1 ปุ่ม</h3>
+      <p class="what">Progress modal เปิดทันที → "Calling LLM to generate next scene..."</p>
+      <div class="screenshot">
+        <img src="02-progress.png" alt="Auto-Continue Progress">
+        <div class="screenshot-caption">Step 2: <strong>📖 Auto-continuing story...</strong> Calling LLM to generate next scene. Progress bar at 0% (will jump to 100% when done)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="step">
+    <div class="step-num">3</div>
+    <div class="step-content">
+      <h3>Scene ใหม่ถูก save แล้วอัตโนมัติ</h3>
+      <p class="what">Modal แสดง "✅ Scene added!" → ปิด → Episode tab refresh เป็น 7 scenes</p>
+      <div class="screenshot">
+        <img src="03-after.png" alt="After Auto-Continue">
+        <div class="screenshot-caption">Step 3: <strong>Episode now has 7 scenes</strong> (was 6). LLM auto-continued the Thai horror story arc seamlessly</div>
+      </div>
+
+      <div class="highlight">
+        <h4>📊 What just happened?</h4>
+        <p><strong>Before</strong>: 6 scenes<br>
+        <strong>After</strong>: 7 scenes (+ "The Hidden Bloodline" continuation)<br>
+        <strong>Time</strong>: ~5-15s total (LLM gen + DB save + UI refresh)<br>
+        <strong>User action</strong>: 1 button click<br>
+        <strong>No review step</strong>: just trust the LLM and continue</p>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="section-title" style="margin-top: 4rem;">⚙️ ทำงานยังไง (Backend)</h2>
+  <p class="section-subtitle">2 endpoints ทำงานต่อกัน: continue-story → add-scene</p>
+
+  <h3 style="color: var(--green); margin: 1.5rem 0 0.5rem;">Step A: continue-story</h3>
+  <pre>POST /api/llm/continue-story
+{
+  "project_id": "abc123",
+  "ep_idx": 0
+}
+
+Response:
+{
+  "ok": true,
+  "scene_count": 7,
+  "new_scene": {
+    "scene_number": 7,
+    "title": "เสียงเรียกจาก...",
+    "location": "...",
+    "action": "...",
+    "time": "00:42"
+  }
+}</pre>
+
+  <h3 style="color: var(--green); margin: 1.5rem 0 0.5rem;">Step B: add-scene (called by JS after continue)</h3>
+  <pre>POST /api/llm/add-scene
+{
+  "project_id": "abc123",
+  "ep_idx": 0,
+  "scene": {
+    "scene_number": 7,
+    "title": "...",
+    "location": "...",
+    "action": "...",
+    "time": "00:42",
+    "transition_in": "...",
+    "mood": "..."
+  }
+}
+
+Response: { "ok": true, "scene_count": 7 }</pre>
+
+  <h2 class="section-title" style="margin-top: 4rem;">🎯 เคล็ดลับการใช้</h2>
+  <div class="prop-grid">
+    <div class="prop">
+      <div class="prop-title">🔁 กดซ้ำได้</div>
+      <div class="prop-text">กดหลายครั้งเพื่อ extend เรื่องเรื่อยๆ แต่ละครั้งจะต่อจาก scene ล่าสุด</div>
+    </div>
+    <div class="prop">
+      <div class="prop-title">📜 Continuous 3-ACT</div>
+      <div class="prop-text">LLM รักษา 3-ACT structure ตลอด — ไม่หลุด arc แม้กด 10 ครั้ง</div>
+    </div>
+    <div class="prop">
+      <div class="prop-title">🎭 [ref1] Reuse</div>
+      <div class="prop-text">INGRADAID refs ถูก reuse ตลอด — ตัวละครไม่เปลี่ยน</div>
+    </div>
+    <div class="prop">
+      <div class="prop-title">⏱️ Auto Time</div>
+      <div class="prop-text">Time ต่อจาก scene ก่อนหน้า +3s = ไม่ overlap</div>
+    </div>
+  </div>
+
+  <div class="highlight" style="margin-top: 4rem; text-align: center;">
+    <h4>🧪 ทดลองใช้เลย</h4>
+    <p style="margin-bottom: 1rem;">สร้างโปรเจกต์ → Generate script → เปิด Veo tab → กด 📖 Auto-Continue ดูซิว่า LLM ต่อเรื่องให้ยังไง</p>
+    <a href="https://directorstudio.sj88ai.com/" style="display: inline-block; background: var(--green); color: var(--bg-0); padding: 0.75rem 2rem; border-radius: 6px; text-decoration: none; font-weight: 700; margin-top: 0.5rem;">เปิด Director Studio →</a>
+  </div>
+
+</div>
+
+<footer>
+  <p>📖 <strong>Auto-Continue Story</strong> — Director Studio v3.3</p>
+  <p style="margin-top: 0.5rem;"><a href="../suggest/">← 🤖 Suggest Next Scene</a> | <a href="https://directorstudio.sj88ai.com/v33.html">v3.3 Showcase</a> | <a href="../storymode/">🎬 Story Mode →</a></p>
+</footer>
+
+</body>
+</html>

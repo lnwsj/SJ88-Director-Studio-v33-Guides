@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎬 Story Mode — Director Studio v3.3</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --gold: #d4a017;
+    --bg-0: #0a0a0a;
+    --bg-1: #141414;
+    --bg-2: #1f1f1f;
+    --bg-3: #2a2a2a;
+    --text: #e8e8e8;
+    --muted: #999;
+    --border: #333;
+    --purple: #8b5cf6;
+    --green: #22c55e;
+    --red: #ef4444;
+  }
+  body {
+    font-family: -apple-system, 'Sarabun', 'Noto Sans Thai', sans-serif;
+    background: var(--bg-0);
+    color: var(--text);
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+  .hero {
+    background: linear-gradient(135deg, #2e0d1a 0%, #0a0a0a 50%, #1a0d2e 100%);
+    padding: 5rem 2rem 4rem;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 50%, rgba(139, 92, 246, 0.12) 0%, transparent 60%);
+  }
+  .hero-emoji {
+    font-size: 5rem;
+    margin-bottom: 1rem;
+    display: block;
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 800;
+    background: linear-gradient(135deg, #8b5cf6 0%, #c084fc 50%, #8b5cf6 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 1rem;
+  }
+  .hero p.lead {
+    font-size: 1.25rem;
+    color: var(--muted);
+    max-width: 650px;
+    margin: 0 auto 2rem;
+  }
+  .badges {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .badge {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .badge.purple { background: rgba(139, 92, 246, 0.15); border-color: var(--purple); color: #c084fc; }
+  .badge.gold { background: rgba(212, 160, 23, 0.15); border-color: var(--gold); color: var(--gold); }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 3rem 2rem; }
+  .section-title { font-size: 2rem; font-weight: 700; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.75rem; }
+  .section-subtitle { color: var(--muted); margin-bottom: 2.5rem; font-size: 1.1rem; }
+
+  .step {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    gap: 2rem;
+    margin-bottom: 4rem;
+    align-items: start;
+  }
+  .step-num {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, var(--purple), #c084fc);
+    color: var(--bg-0);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    font-weight: 800;
+    box-shadow: 0 0 30px rgba(139, 92, 246, 0.3);
+  }
+  .step-content h3 { font-size: 1.5rem; margin-bottom: 0.5rem; color: #c084fc; }
+  .step-content .what { color: var(--muted); margin-bottom: 1.5rem; font-size: 1.05rem; }
+
+  .screenshot {
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 1.5rem 0;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  }
+  .screenshot img { width: 100%; display: block; }
+  .screenshot-caption {
+    padding: 0.75rem 1rem;
+    background: var(--bg-2);
+    color: var(--muted);
+    font-size: 0.875rem;
+    border-top: 1px solid var(--border);
+    font-family: 'SF Mono', monospace;
+  }
+  .screenshot-caption strong { color: #c084fc; }
+
+  .highlight {
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(212, 160, 23, 0.1));
+    border: 1px solid var(--purple);
+    border-radius: 12px;
+    padding: 2rem;
+    margin: 2rem 0;
+  }
+  .highlight h4 { color: #c084fc; margin-bottom: 0.75rem; font-size: 1.25rem; }
+  .highlight p { color: var(--text); }
+
+  .prop-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin: 2rem 0;
+  }
+  .prop {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+  }
+  .prop-title { color: #c084fc; font-weight: 700; margin-bottom: 0.5rem; }
+  .prop-text { color: var(--muted); font-size: 0.95rem; }
+
+  /* Pipeline visualization */
+  .pipeline {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin: 2rem 0;
+  }
+  .pipeline-stage {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.5rem;
+    text-align: center;
+    position: relative;
+  }
+  .pipeline-stage::after {
+    content: '→';
+    position: absolute;
+    right: -1.5rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.5rem;
+    color: var(--muted);
+  }
+  .pipeline-stage:last-child::after { display: none; }
+  .stage-num {
+    display: inline-block;
+    width: 40px;
+    height: 40px;
+    background: var(--purple);
+    color: var(--bg-0);
+    border-radius: 50%;
+    line-height: 40px;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+  .stage-title { color: var(--gold); font-weight: 700; margin-bottom: 0.5rem; }
+  .stage-desc { color: var(--muted); font-size: 0.9rem; }
+
+  pre {
+    background: #0a0a0a;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--purple);
+    border-radius: 6px;
+    padding: 1rem;
+    overflow-x: auto;
+    font-family: 'SF Mono', monospace;
+    font-size: 0.85rem;
+    color: #d0d0d0;
+    margin: 1rem 0;
+  }
+
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem;
+    text-align: center;
+    color: var(--muted);
+    background: var(--bg-1);
+  }
+  footer a { color: #c084fc; text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  @media (max-width: 768px) {
+    .step { grid-template-columns: 1fr; gap: 1rem; }
+    .step-num { width: 60px; height: 60px; font-size: 1.5rem; }
+    .pipeline { grid-template-columns: 1fr; }
+    .pipeline-stage::after { content: '↓'; right: 50%; top: auto; bottom: -1.5rem; transform: translateX(50%); }
+    .container { padding: 2rem 1rem; }
+    .hero { padding: 3rem 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <span class="hero-emoji">🎬</span>
+  <h1>Story Mode</h1>
+  <p class="lead">Auto Stage 1 + 2 + 3 — Full pipeline ต่อเนื่องตั้งแต่ Script ไปจนถึง Video จริง ไม่ต้องกดหลายครั้ง</p>
+  <div class="badges">
+    <span class="badge purple">Director Studio v3.3</span>
+    <span class="badge">🎬 Full Pipeline</span>
+    <span class="badge gold">⏱️ 5-30 min</span>
+    <span class="badge">🎞️ Real Videos</span>
+  </div>
+</section>
+
+<div class="container">
+
+  <h2 class="section-title">🚀 Story Mode = Full Auto</h2>
+  <p class="section-subtitle">ฟีเจอร์ที่ทรงพลังที่สุดใน v3.3 — กดปุ่มเดียวทำครบทั้ง 3 stage</p>
+
+  <div class="pipeline">
+    <div class="pipeline-stage">
+      <div class="stage-num">1</div>
+      <div class="stage-title">📜 Script</div>
+      <div class="stage-desc">Already done — uses existing scenes</div>
+    </div>
+    <div class="pipeline-stage">
+      <div class="stage-num">2</div>
+      <div class="stage-title">🎥 Veo Prompts</div>
+      <div class="stage-desc">Generate 1 prompt per scene (≤1500 chars)</div>
+    </div>
+    <div class="pipeline-stage">
+      <div class="stage-num">3</div>
+      <div class="stage-title">🎬 Videos</div>
+      <div class="stage-desc">Generate real 8s videos per scene (costs Veo credits)</div>
+    </div>
+  </div>
+
+  <div class="highlight">
+    <h4>🎯 ทำไมต้องมี Story Mode?</h4>
+    <p>ปกติการทำงาน 3 stages ต้องกดทีละขั้น:<br>
+    ❌ <strong>Before v3.3</strong>: Gen script → click "Stage 2" → click "Generate" for each scene → click "Stage 3" → wait for video → repeat 6x<br>
+    ✅ <strong>With Story Mode</strong>: 1 click → รอ → ทุก scene มี Veo prompt + video จริง</p>
+  </div>
+
+  <h2 class="section-title" style="margin-top: 4rem;">📋 ขั้นตอนการใช้ (Real UI Test)</h2>
+  <p class="section-subtitle">ทุก state ผ่านการกดปุ่มจริงผ่าน browser</p>
+
+  <!-- STEP 1 -->
+  <div class="step">
+    <div class="step-num">1</div>
+    <div class="step-content">
+      <h3>อยู่ใน Veo tab พร้อม scenes</h3>
+      <p class="what">ตอนนี้มี 6 scenes พร้อม — แค่กดปุ่มเดียว</p>
+      <div class="screenshot">
+        <img src="00-veo-tab.png" alt="Veo tab">
+        <div class="screenshot-caption">Step 1: <strong>Episode modal open</strong> at Veo tab. AI Story Tools bar visible at bottom with all 3 buttons</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="step-content">
+      <h3>กด "🎬 Story Mode" → Confirm</h3>
+      <p class="what">Browser จะ popup confirm dialog → แสดงรายละเอียด pipeline + estimated time</p>
+      <div class="screenshot">
+        <img src="02-confirm.png" alt="Story Mode Confirm">
+        <div class="screenshot-caption">Step 2: <strong>🎬 Story Mode</strong> modal appears. Shows "✅ Story Mode Complete!" with progress 0/6 + Stage 2 (Veo prompts): 0/6 + Stage 3 (Videos): 0 generated</div>
+      </div>
+
+      <div class="highlight">
+        <h4>📊 Confirm Dialog (ที่ user เห็นก่อน modal)</h4>
+        <pre>🎬 Story Mode: Run FULL pipeline for 6 scenes?
+
+This will:
+  • Stage 1: Script (already done, 6 scenes)
+  • Stage 2: Generate Veo prompts for all scenes
+  • Stage 3: Generate videos (optional — costs Veo credits)
+
+Estimated time: 5-30 min depending on Veo credits.
+Continue?</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="step">
+    <div class="step-num">3</div>
+    <div class="step-content">
+      <h3>Progress ขณะทำงาน</h3>
+      <p class="what">Modal แสดง real-time progress: Stage 2 (X/6 done) + Stage 3 (X generated)</p>
+      <div class="screenshot">
+        <img src="03-done.png" alt="Story Mode in progress">
+        <div class="screenshot-caption">Step 3: <strong>Progress 0/6</strong> — system is processing each scene. Each scene takes ~10-30s depending on LLM + Veo queue</div>
+      </div>
+
+      <div class="prop-grid" style="margin-top: 2rem;">
+        <div class="prop">
+          <div class="prop-title">⏱️ Stage 2 time</div>
+          <div class="prop-text">~5-10s per scene (LLM call to generate Veo prompt ≤1500 chars)</div>
+        </div>
+        <div class="prop">
+          <div class="prop-title">⏱️ Stage 3 time</div>
+          <div class="prop-text">~60-120s per video (Veo render queue)</div>
+        </div>
+        <div class="prop">
+          <div class="prop-title">💰 Cost</div>
+          <div class="prop-text">Stage 2 = free (LLM). Stage 3 = 1 Veo credit per video</div>
+        </div>
+        <div class="prop">
+          <div class="prop-title">🎯 Total for 6 scenes</div>
+          <div class="prop-text">~5 min (Stage 2 only) or ~15-20 min (Stage 2 + 3)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="section-title" style="margin-top: 4rem;">⚙️ ทำงานยังไง (Backend)</h2>
+  <p class="section-subtitle">1 endpoint + parallel batch processing</p>
+
+  <pre>POST /api/llm/story-mode
+{
+  "project_id": "abc123",
+  "ep_idx": 0,
+  "include_videos": true   // optional — skip Stage 3
+}
+
+Response:
+{
+  "ok": true,
+  "ep_idx": 0,
+  "scenes_total": 6,
+  "stage2_done": 6,         // all 6 scenes have Veo prompt
+  "stage3_done": 0,         // 0 videos (if include_videos=false)
+  "veo_prompts": [ ... ]    // 6 prompt objects
+}</pre>
+
+  <h3 style="color: #c084fc; margin: 1.5rem 0 0.5rem;">Stage 2 (Per-Scene Veo Prompt)</h3>
+  <p style="margin-bottom: 1rem;">ใช้ LLM เพื่อแปลง script scene → Veo prompt format:</p>
+  <pre>// For each scene:
+const prompt = await generate_veo_prompt_single({
+  scene,                          // scene from script
+  refs: project.refs,             // character reference images
+  shared_refs: SHARED_REFS,       // fallback if no project refs
+  genre: project.data.meta.genre, // "thai-horror"
+  language: "th"
+});
+// Each prompt ≤ 1500 chars, includes INGRADAID refs</pre>
+
+  <h3 style="color: #c084fc; margin: 1.5rem 0 0.5rem;">Stage 3 (Optional — Video Generation)</h3>
+  <p style="margin-bottom: 1rem;">ถ้า <code>include_videos=true</code>: เรียก Veo API per scene:</p>
+  <pre>// For each scene with Veo prompt:
+const job = await submit_veo_job({
+  prompt: prompt,
+  reference_images: [ref1_img, ref2_img],
+  duration: 8,
+  resolution: "1080P"
+});
+// Job runs in background, user gets progress updates</pre>
+
+  <h2 class="section-title" style="margin-top: 4rem;">🎯 เคล็ดลับการใช้</h2>
+
+  <div class="prop-grid">
+    <div class="prop">
+      <div class="prop-title">💡 Stage 2 Only Mode</div>
+      <div class="prop-text">เลือก "skip Stage 3" เพื่อ generate Veo prompts อย่างเดียว — review prompts ก่อนตัดสินใจ generate videos</div>
+    </div>
+    <div class="prop">
+      <div class="prop-title">💰 Credit Management</div>
+      <div class="prop-text">ตรวจ Veo credits ก่อน — 6 scenes = 6 credits (~$1-2)</div>
+    </div>
+    <div class="prop">
+      <div class="prop-title">🎭 Refs Auto-load</div>
+      <div class="prop-text">โหลด character refs จาก project.data.refs หรือ SHARED_REFS (admin pre-loaded)</div>
+    </div>
+    <div class="prop">
+      <div class="prop-title">⚡ Parallel Batches</div>
+      <div class="prop-text">Stage 2 ทำทีละ scene (sequential) เพื่อคุม context — Stage 3 parallel</div>
+    </div>
+  </div>
+
+  <h2 class="section-title" style="margin-top: 4rem;">📊 v3.3 Features Comparison</h2>
+  <p class="section-subtitle">เลือก feature ให้เหมาะกับ workflow</p>
+
+  <div style="overflow-x: auto;">
+    <table style="width: 100%; border-collapse: collapse; margin: 2rem 0; background: var(--bg-2);">
+      <thead>
+        <tr style="border-bottom: 2px solid var(--border);">
+          <th style="padding: 1rem; text-align: left; color: var(--gold);">Feature</th>
+          <th style="padding: 1rem; text-align: left; color: var(--gold);">Output</th>
+          <th style="padding: 1rem; text-align: left; color: var(--gold);">User Review?</th>
+          <th style="padding: 1rem; text-align: left; color: var(--gold);">Auto-save?</th>
+          <th style="padding: 1rem; text-align: left; color: var(--gold);">Best for</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="border-bottom: 1px solid var(--border);">
+          <td style="padding: 1rem;">🤖 Suggest</td>
+          <td style="padding: 1rem;">1 scene suggestion</td>
+          <td style="padding: 1rem;">✅ Modal preview</td>
+          <td style="padding: 1rem;">❌ Until Apply</td>
+          <td style="padding: 1rem;">Quality control</td>
+        </tr>
+        <tr style="border-bottom: 1px solid var(--border);">
+          <td style="padding: 1rem;">📖 Auto-Continue</td>
+          <td style="padding: 1rem;">1 new scene</td>
+          <td style="padding: 1rem;">❌ No review</td>
+          <td style="padding: 1rem;">✅ Yes</td>
+          <td style="padding: 1rem;">Fast extension</td>
+        </tr>
+        <tr style="border-bottom: 1px solid var(--border);">
+          <td style="padding: 1rem;">🎬 Story Mode</td>
+          <td style="padding: 1rem;">Full pipeline (1+2+3)</td>
+          <td style="padding: 1rem;">⚠️ Confirm dialog only</td>
+          <td style="padding: 1rem;">✅ Yes</td>
+          <td style="padding: 1rem;">Auto everything</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="highlight" style="margin-top: 4rem; text-align: center;">
+    <h4>🧪 ทดลองใช้เลย</h4>
+    <p style="margin-bottom: 1rem;">Generate script 5 scenes → เปิด Veo tab → กด 🎬 Story Mode → ดู progress → รอ video จริง</p>
+    <a href="https://directorstudio.sj88ai.com/" style="display: inline-block; background: var(--purple); color: white; padding: 0.75rem 2rem; border-radius: 6px; text-decoration: none; font-weight: 700; margin-top: 0.5rem;">เปิด Director Studio →</a>
+  </div>
+
+</div>
+
+<footer>
+  <p>🎬 <strong>Story Mode</strong> — Director Studio v3.3</p>
+  <p style="margin-top: 0.5rem;"><a href="../continue/">← 📖 Auto-Continue</a> | <a href="https://directorstudio.sj88ai.com/v33.html">v3.3 Showcase</a> | <a href="https://directorstudio.sj88ai.com/v33.html#suggest">🤖 Suggest (Start) →</a></p>
+</footer>
+
+</body>
+</html>

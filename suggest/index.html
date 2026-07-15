@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🤖 AI Suggest Next Scene — Director Studio v3.3</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --gold: #d4a017;
+    --bg-0: #0a0a0a;
+    --bg-1: #141414;
+    --bg-2: #1f1f1f;
+    --bg-3: #2a2a2a;
+    --text: #e8e8e8;
+    --muted: #999;
+    --border: #333;
+    --purple: #8b5cf6;
+    --green: #22c55e;
+  }
+  body {
+    font-family: -apple-system, 'Sarabun', 'Noto Sans Thai', sans-serif;
+    background: var(--bg-0);
+    color: var(--text);
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, #1a0d2e 0%, #0a0a0a 50%, #2e1a0d 100%);
+    padding: 5rem 2rem 4rem;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 30% 50%, rgba(212, 160, 23, 0.08) 0%, transparent 60%);
+  }
+  .hero-emoji {
+    font-size: 5rem;
+    margin-bottom: 1rem;
+    display: block;
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 800;
+    background: linear-gradient(135deg, #d4a017 0%, #f0c040 50%, #d4a017 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 1rem;
+  }
+  .hero p.lead {
+    font-size: 1.25rem;
+    color: var(--muted);
+    max-width: 600px;
+    margin: 0 auto 2rem;
+  }
+  .badges {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .badge {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .badge.gold { background: rgba(212, 160, 23, 0.15); border-color: var(--gold); color: var(--gold); }
+
+  /* LAYOUT */
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 3rem 2rem;
+  }
+  .section-title {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .section-subtitle {
+    color: var(--muted);
+    margin-bottom: 2.5rem;
+    font-size: 1.1rem;
+  }
+  .step {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    gap: 2rem;
+    margin-bottom: 4rem;
+    align-items: start;
+  }
+  .step-num {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, var(--gold), #f0c040);
+    color: var(--bg-0);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    font-weight: 800;
+    box-shadow: 0 0 30px rgba(212, 160, 23, 0.3);
+  }
+  .step-content h3 {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+    color: var(--gold);
+  }
+  .step-content .what {
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+    font-size: 1.05rem;
+  }
+  .screenshot {
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 1.5rem 0;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  }
+  .screenshot img {
+    width: 100%;
+    display: block;
+  }
+  .screenshot-caption {
+    padding: 0.75rem 1rem;
+    background: var(--bg-2);
+    color: var(--muted);
+    font-size: 0.875rem;
+    border-top: 1px solid var(--border);
+    font-family: 'SF Mono', monospace;
+  }
+  .screenshot-caption strong { color: var(--gold); }
+
+  /* HIGHLIGHT BOX */
+  .highlight {
+    background: linear-gradient(135deg, rgba(212, 160, 23, 0.1), rgba(139, 92, 246, 0.1));
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+    padding: 2rem;
+    margin: 2rem 0;
+  }
+  .highlight h4 {
+    color: var(--gold);
+    margin-bottom: 0.75rem;
+    font-size: 1.25rem;
+  }
+  .highlight p { color: var(--text); }
+
+  /* PROPS */
+  .prop-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin: 2rem 0;
+  }
+  .prop {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+  }
+  .prop-title {
+    color: var(--gold);
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+  .prop-text { color: var(--muted); font-size: 0.95rem; }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem;
+    text-align: center;
+    color: var(--muted);
+    background: var(--bg-1);
+  }
+  footer a { color: var(--gold); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  @media (max-width: 768px) {
+    .step { grid-template-columns: 1fr; gap: 1rem; }
+    .step-num { width: 60px; height: 60px; font-size: 1.5rem; }
+    .container { padding: 2rem 1rem; }
+    .hero { padding: 3rem 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <span class="hero-emoji">🤖</span>
+  <h1>AI Suggest Next Scene</h1>
+  <p class="lead">ให้ LLM วิเคราะห์ scenes ที่มีอยู่ทั้งหมด แล้วแนะนำ scene ถัดไปที่ต่อเนื่องทางอารมณ์ สถานที่ และเนื้อเรื่อง</p>
+  <div class="badges">
+    <span class="badge gold">Director Studio v3.3</span>
+    <span class="badge">🪄 LLM-powered</span>
+    <span class="badge">⚡ 6.6s avg</span>
+    <span class="badge">🎬 Thai Horror</span>
+  </div>
+</section>
+
+<div class="container">
+
+  <!-- WHAT IT DOES -->
+  <h2 class="section-title">✨ ฟีเจอร์นี้ทำอะไร?</h2>
+  <p class="section-subtitle">กดปุ่มเดียว LLM จะอ่าน scenes ทั้งหมด แล้วเสนอ scene ใหม่ที่เชื่อมต่ออย่างสมเหตุสมผล</p>
+
+  <div class="prop-grid">
+    <div class="prop">
+      <div class="prop-title">🧠 LLM วิเคราะห์</div>
+      <div class="prop-text">อ่าน scene titles, actions, refs, และ mood ทั้งหมด เพื่อเข้าใจ arc เรื่อง</div>
+    </div>
+    <div class="prop">
+      <div class="prop-title">📍 Suggest Location ใหม่</div>
+      <div class="prop-text">เลือกสถานที่ที่ logical next เช่น จากห้องนอน → ครัว, จากถนน → บ้านเก่า</div>
+    </div>
+    <div class="prop">
+      <div class="prop-title">💬 เขียน Action ต่อเนื่อง</div>
+      <div class="prop-text">ใช้ [ref1]/[ref2] refs ที่มีอยู่ + callback props จาก scenes ก่อนหน้า</div>
+    </div>
+    <div class="prop">
+      <div class="prop-title">⏱️ ใส่ Time ให้อัตโนมัติ</div>
+      <div class="prop-text">คำนวณเวลาต่อจาก scene สุดท้าย (เช่น scene 5 จบที่ 00:32 → scene 6 เริ่ม 00:35)</div>
+    </div>
+    <div class="prop">
+      <div class="prop-title">🎯 "Why this next?"</div>
+      <div class="prop-text">อธิบายเหตุผลที่ scene นี้ต่อจาก scene ก่อนหน้า — user เห็นก่อน Apply</div>
+    </div>
+    <div class="prop">
+      <div class="prop-title">✅ / ❌ Apply or Dismiss</div>
+      <div class="prop-text">กด Apply เพื่อ save เป็น scene ใหม่ทันที, หรือ Dismiss เพื่อขอใหม่</div>
+    </div>
+  </div>
+
+  <!-- STEPS -->
+  <h2 class="section-title" style="margin-top: 4rem;">📋 ขั้นตอนการใช้ (Real UI Test)</h2>
+  <p class="section-subtitle">ทุกขั้นตอนนี้ผ่านการกดปุ่มจริงผ่าน browser ไม่ใช่ API shortcut — พิสูจน์ด้วย screenshots</p>
+
+  <!-- STEP 1 -->
+  <div class="step">
+    <div class="step-num">1</div>
+    <div class="step-content">
+      <h3>สร้างโปรเจกต์ + Generate Script</h3>
+      <p class="what">ผู้ใช้ใหม่สมัคร → สร้างโปรเจกต์ → ใส่ไอเดียเรื่อง "น้ำ กลับบ้านเกิด 5 ซีน" → LLM generate script</p>
+      <div class="screenshot">
+        <img src="00-project.png" alt="Project created">
+        <div class="screenshot-caption">Step 1: <strong>Project "v3.3 Features Demo"</strong> created with first user signup</div>
+      </div>
+      <div class="screenshot">
+        <img src="01-script.png" alt="Script generated">
+        <div class="screenshot-caption">Step 1b: <strong>Stage 1 LLM generated 5 scenes</strong> from 1-idea prompt (Thai horror, น้ำ in red cheongsam)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="step-content">
+      <h3>เปิด Episode → Veo Tab</h3>
+      <p class="what">คลิก EP1 card → คลิก Veo tab → scroll ลงล่างสุดจะเห็น "🤖 AI Story Tools" section</p>
+      <div class="screenshot">
+        <img src="02-veo-tab.png" alt="Veo tab with AI Story Tools">
+        <div class="screenshot-caption">Step 2: <strong>AI Story Tools bar</strong> at the bottom — 3 buttons: 🤖 Suggest Next Scene, 📖 Auto-Continue, 🎬 Story Mode</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="step">
+    <div class="step-num">3</div>
+    <div class="step-content">
+      <h3>กด "🤖 Suggest Next Scene"</h3>
+      <p class="what">LLM วิเคราะห์ 6.6s แล้วเปิด modal แสดง scene ที่แนะนำ — user เห็น Location, Time, Action, "Why this next?"</p>
+      <div class="screenshot">
+        <img src="03-suggestion.png" alt="AI Suggestion Modal">
+        <div class="screenshot-caption">Step 3: <strong>✨ AI แนะนำ Scene ถัดไป</strong> — "เสียงเรียกจากเจ้า" Location: ห้องน้ำเล่น ตอนกลางคืน, Action ต่อจาก scene 5 "มรดกสามรุ่น" ที่จบด้วยการเปิดกล่องไม้เก่า</div>
+      </div>
+
+      <div class="highlight">
+        <h4>🎯 LLM ตัดสินใจอะไรบ้าง?</h4>
+        <p><strong>Location</strong>: เลือก "ห้องน้ำเล่น ตอนกลางคืน" — เป็นห้องในบ้านเก่าที่ยังไม่เคยสำรวจ<br>
+        <strong>Time</strong>: 00:35 — ต่อจาก 00:32 ของ scene 5 (+3s gap = realistic transition)<br>
+        <strong>Action</strong>: [ref1] น้ำช้ำใจ + ลุกขึ้นตามเสียง + เจอเงาดำ — emotional continuity จาก "มรดก"<br>
+        <strong>Why this next?</strong>: "เจ้าสามเงินเป็นจุดต่อสภาวะกับอดีต" — explicit narrative justification</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="step">
+    <div class="step-num">4</div>
+    <div class="step-content">
+      <h3>กด "✅ Apply (add scene 6)"</h3>
+      <p class="what">Scene ใหม่ถูก save เข้า project ทันที — เห็น progress modal → Script tab refresh เป็น 6 scenes</p>
+      <div class="screenshot">
+        <img src="04-added.png" alt="Scene added">
+        <div class="screenshot-caption">Step 4: <strong>✅ Scene added!</strong> Script now shows 6 scenes (was 5). Database updated with [ref1] continuity</div>
+      </div>
+
+      <div class="highlight">
+        <h4>📊 Before / After</h4>
+        <p><strong>Before Apply</strong>: 5 scenes<br>
+        1. ทางเข้าหมู่บ้าน<br>
+        2. จดหมายจากยาย<br>
+        3. กล่องไม้เก่า<br>
+        4. ภาพอดีต<br>
+        5. มรดกสามรุ่น</p>
+        <p style="margin-top: 1rem;"><strong>After Apply</strong>: 6 scenes (+ "เสียงเรียกจากเจ้า")</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TECHNICAL -->
+  <h2 class="section-title" style="margin-top: 4rem;">⚙️ ทำงานยังไง (Backend)</h2>
+  <p class="section-subtitle">3-layer continuity + few-shot prompting + INGRADAID refs</p>
+
+  <div class="prop-grid">
+    <div class="prop">
+      <div class="prop-title">📡 Endpoint</div>
+      <div class="prop-text">POST /api/llm/suggest-next-scene<br>{ project_id, ep_idx }</div>
+    </div>
+    <div class="prop">
+      <div class="prop-title">🔑 Auth</div>
+      <div class="prop-text">JWT + resolve_llm_key cascade (user → admin global)</div>
+    </div>
+    <div class="prop">
+      <div class="prop-title">⏱️ Response time</div>
+      <div class="prop-text">6.6s avg (depends on script length)</div>
+    </div>
+    <div class="prop">
+      <div class="prop-title">📥 Request</div>
+      <div class="prop-text">{ project_id, ep_idx }<br>Server reads existing scenes from DB</div>
+    </div>
+    <div class="prop">
+      <div class="prop-title">📤 Response</div>
+      <div class="prop-text">{ ok, suggestion: { title, location, time, action, why_next } }</div>
+    </div>
+    <div class="prop">
+      <div class="prop-title">🧠 Continuity</div>
+      <div class="prop-text">3 layers: previous_scenes_summary, NARRATIVE ARC, INGRADAID refs</div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="highlight" style="margin-top: 4rem; text-align: center;">
+    <h4>🧪 ทดลองใช้เลย</h4>
+    <p style="margin-bottom: 1rem;">สร้างโปรเจกต์ใหม่ → ใส่ไอเดียเรื่อง → Generate Script → เปิด Veo tab → กด 🤖 Suggest Next Scene</p>
+    <a href="https://directorstudio.sj88ai.com/" style="display: inline-block; background: var(--gold); color: var(--bg-0); padding: 0.75rem 2rem; border-radius: 6px; text-decoration: none; font-weight: 700; margin-top: 0.5rem;">เปิด Director Studio →</a>
+  </div>
+
+</div>
+
+<footer>
+  <p>🤖 <strong>AI Suggest Next Scene</strong> — Director Studio v3.3</p>
+  <p style="margin-top: 0.5rem;"><a href="https://directorstudio.sj88ai.com/v33.html">← กลับไป v3.3 Showcase</a> | <a href="../continue/">📖 Auto-Continue →</a></p>
+</footer>
+
+</body>
+</html>
